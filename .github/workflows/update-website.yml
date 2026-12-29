@@ -3,18 +3,27 @@ name: Update Brainpause Website Manifest
 
 on:
   release:
-    types: [published]
+    types: [published, edited]
 
 permissions:
   contents: write
 
+concurrency:
+  group: brainpause-manifest-update
+  cancel-in-progress: false
+
 jobs:
   update-manifest:
+    name: Generate and publish latest.json
     runs-on: ubuntu-latest
 
+    if: github.event.release.draft == false
+
     steps:
-      - name: Checkout repository
+      - name: Checkout main branch
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Generate latest.json
         env:
@@ -24,53 +33,78 @@ jobs:
           RELEASE_DATE: ${{ github.event.release.published_at }}
           IS_PRERELEASE: ${{ github.event.release.prerelease }}
           RELEASE_ASSETS: ${{ toJSON(github.event.release.assets) }}
+
         run: |
           python3 - <<'PY'
           import json
           import os
           import re
+          import sys
 
-          assets = json.loads(os.environ["RELEASE_ASSETS"])
+          assets = json.loads(
+              os.environ.get("RELEASE_ASSETS", "[]")
+          )
 
           apk_assets = [
               asset for asset in assets
-              if asset["name"].lower().endswith(".apk")
+              if asset.get("name", "").lower().endswith(".apk")
           ]
 
           if len(apk_assets) != 1:
-              raise SystemExit(
-                  f"Expected exactly one APK, found {len(apk_assets)}"
+              print(
+                  f"ERROR: Expected exactly one APK, "
+                  f"but found {len(apk_assets)}."
               )
+              sys.exit(1)
 
           tag = os.environ["RELEASE_TAG"]
           version = re.sub(r"^v", "", tag)
+
+          if not version:
+              print("ERROR: Release version is empty.")
+              sys.exit(1)
+
+          is_beta = (
+              os.environ.get("IS_PRERELEASE", "false").lower()
+              == "true"
+          )
 
           manifest = {
               "appName": "Brainpause",
               "version": version,
               "versionCode": None,
-              "channel": (
-                  "beta"
-                  if os.environ["IS_PRERELEASE"] == "true"
-                  else "stable"
-              ),
+              "channel": "beta" if is_beta else "stable",
               "downloadUrl": apk_assets[0]["browser_download_url"],
               "releaseUrl": os.environ["RELEASE_URL"],
-              "releaseNotes": os.environ.get("RELEASE_BODY", ""),
-              "publishedAt": os.environ["RELEASE_DATE"]
+              "releaseNotes": os.environ.get("RELEASE_BODY") or "",
+              "publishedAt": os.environ.get("RELEASE_DATE") or ""
           }
 
-          with open("latest.json", "w", encoding="utf-8") as f:
-              json.dump(manifest, f, indent=2)
-              f.write("\n")
+          with open("latest.json", "w", encoding="utf-8") as file:
+              json.dump(manifest, file, indent=2, ensure_ascii=False)
+              file.write("\n")
 
-          print("Manifest generated for", version)
+          print(f"Successfully generated manifest for {version}")
+          print(f"Channel: {manifest['channel']}")
+          print(f"APK: {manifest['downloadUrl']}")
           PY
 
-      - name: Commit updated JSON
+      - name: Validate latest.json
+        run: |
+          python3 -m json.tool latest.json
+
+      - name: Commit and push updated manifest
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
           git add latest.json
+
+          if git diff --cached --quiet; then
+            echo "Manifest is already up to date."
+            exit 0
+          fi
+
           git commit -m "Update Brainpause release manifest"
-          git push
+
+          git push origin HEAD:main
