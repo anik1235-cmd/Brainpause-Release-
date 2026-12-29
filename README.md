@@ -1,2 +1,1 @@
-# Brainpause-Release
-Official Android APK releases and updates for Brainpause.
+Testing automatic website manifest update.
