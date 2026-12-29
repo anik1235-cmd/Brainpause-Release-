@@ -1,10 +1,10 @@
 {
   "appName": "Brainpause",
-  "version": "0.1.0",
-  "versionCode": 1,
+  "version": "0.1.0-beta.1",
+  "versionCode": null,
   "channel": "beta",
-  "downloadUrl": "",
-  "releaseUrl": "",
-  "releaseNotes": "First beta release",
-  "publishedAt": ""
+  "downloadUrl": "https://github.com/anik1235-cmd/Brainpause-Release-/releases/download/v0.1.0-beta.1/Reel-Time-Tracker-1ad8073.apk",
+  "releaseUrl": "https://github.com/anik1235-cmd/Brainpause-Release-/releases/tag/v0.1.0-beta.1",
+  "releaseNotes": "Testing automatic website manifest update.",
+  "publishedAt": "2026-12-29T04:11:41Z"
 }
