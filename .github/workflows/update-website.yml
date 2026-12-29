@@ -1,0 +1,76 @@
+
+name: Update Brainpause Website Manifest
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  update-manifest:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Generate latest.json
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          RELEASE_URL: ${{ github.event.release.html_url }}
+          RELEASE_BODY: ${{ github.event.release.body }}
+          RELEASE_DATE: ${{ github.event.release.published_at }}
+          IS_PRERELEASE: ${{ github.event.release.prerelease }}
+          RELEASE_ASSETS: ${{ toJSON(github.event.release.assets) }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+
+          assets = json.loads(os.environ["RELEASE_ASSETS"])
+
+          apk_assets = [
+              asset for asset in assets
+              if asset["name"].lower().endswith(".apk")
+          ]
+
+          if len(apk_assets) != 1:
+              raise SystemExit(
+                  f"Expected exactly one APK, found {len(apk_assets)}"
+              )
+
+          tag = os.environ["RELEASE_TAG"]
+          version = re.sub(r"^v", "", tag)
+
+          manifest = {
+              "appName": "Brainpause",
+              "version": version,
+              "versionCode": None,
+              "channel": (
+                  "beta"
+                  if os.environ["IS_PRERELEASE"] == "true"
+                  else "stable"
+              ),
+              "downloadUrl": apk_assets[0]["browser_download_url"],
+              "releaseUrl": os.environ["RELEASE_URL"],
+              "releaseNotes": os.environ.get("RELEASE_BODY", ""),
+              "publishedAt": os.environ["RELEASE_DATE"]
+          }
+
+          with open("latest.json", "w", encoding="utf-8") as f:
+              json.dump(manifest, f, indent=2)
+              f.write("\n")
+
+          print("Manifest generated for", version)
+          PY
+
+      - name: Commit updated JSON
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add latest.json
+          git commit -m "Update Brainpause release manifest"
+          git push
