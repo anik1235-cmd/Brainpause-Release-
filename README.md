@@ -1,2 +1,2 @@
-# Brainpause-Release-
+# Brainpause-Release
 Official Android APK releases and updates for Brainpause.
