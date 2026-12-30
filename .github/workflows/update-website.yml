@@ -11,6 +11,16 @@ on:
         required: true
         type: string
 
+      app_version:
+        description: "App version (example: 1.0.1)"
+        required: true
+        type: string
+
+      version_code:
+        description: "Android versionCode (example: 2)"
+        required: true
+        type: string
+
 permissions:
   contents: write
 
@@ -53,9 +63,13 @@ jobs:
             > release.json
 
       - name: Generate latest.json
+        env:
+          MANUAL_APP_VERSION: ${{ inputs.app_version }}
+          MANUAL_VERSION_CODE: ${{ inputs.version_code }}
         run: |
           python3 - <<'PY'
           import json
+          import os
           import re
           import sys
 
@@ -74,13 +88,39 @@ jobs:
               )
               sys.exit(1)
 
+          manual_version = os.environ.get(
+              "MANUAL_APP_VERSION", ""
+          ).strip()
+
+          manual_version_code = os.environ.get(
+              "MANUAL_VERSION_CODE", ""
+          ).strip()
+
           tag = release["tag_name"]
-          version = re.sub(r"^v", "", tag)
+
+          if manual_version:
+              if not re.fullmatch(
+                  r"\d+\.\d+\.\d+(?:[-+][A-Za-z0-9.-]+)?",
+                  manual_version
+              ):
+                  sys.exit("ERROR: Invalid app version.")
+
+              version = manual_version
+          else:
+              version = re.sub(r"^v", "", tag)
+
+          version_code = None
+
+          if manual_version_code:
+              if not re.fullmatch(r"[1-9]\d*", manual_version_code):
+                  sys.exit("ERROR: versionCode must be a positive integer.")
+
+              version_code = int(manual_version_code)
 
           manifest = {
               "appName": "Brainpause",
               "version": version,
-              "versionCode": None,
+              "versionCode": version_code,
               "channel": (
                   "beta" if release["prerelease"] else "stable"
               ),
@@ -96,6 +136,7 @@ jobs:
 
           print("Manifest generated successfully.")
           print("Version:", version)
+          print("VersionCode:", version_code)
           print("Channel:", manifest["channel"])
           print("APK:", manifest["downloadUrl"])
           PY
