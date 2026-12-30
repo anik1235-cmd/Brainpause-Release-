@@ -1,10 +1,10 @@
 {
   "appName": "Brainpause",
-  "version": "0.1.0-beta.1",
+  "version": "1.0.0",
   "versionCode": null,
   "channel": "beta",
-  "downloadUrl": "https://github.com/anik1235-cmd/Brainpause-Release-/releases/download/v0.1.0-beta.1/Reel-Time-Tracker-1ad8073.apk",
-  "releaseUrl": "https://github.com/anik1235-cmd/Brainpause-Release-/releases/tag/v0.1.0-beta.1",
-  "releaseNotes": "Testing automatic website manifest update.",
+  "downloadUrl": "https://github.com/anik1235-cmd/Brainpause-Release-/releases/download/v1.0.0/Reel-Time-Tracker-08f92fa.apk",
+  "releaseUrl": "https://github.com/anik1235-cmd/Brainpause-Release-/releases/tag/v1.0.0",
+  "releaseNotes": "BrainPause v1.0.0 – First Stable Release\r\n\r\nThe first stable production release of BrainPause for Android.\r\n\r\nBrainPause is designed to help users become more mindful of their Instagram Reel consumption and manage their scrolling habits.\r\n\r\nFeatures\r\n\r\n- Instagram Reel usage tracking.\r\n- Distraction management and app-blocking functionality.\r\n- Simple and focused interface.\r\n- Tools to help users build healthier digital habits.\r\n\r\nRelease Information\r\n\r\n- App: BrainPause\r\n- Version: 1.0.0\r\n- Platform: Android\r\n- Release channel: Stable\r\n\r\nInstallation\r\n\r\nDownload the APK attached to this release and install it on your Android device.\r\n\r\nFor existing users, install the update over the previous version.\r\n\r\nThank you for using BrainPause!\r\n\r\n<img width=\"1672\" height=\"941\" alt=\"file_00000000301892088178a10762751412\" src=\"https://github.com/user-attachments/assets/089d379f-e974-46f6-adce-026a0e95cf5b\" />\r\n\r\n",
   "publishedAt": "2026-12-29T04:11:41Z"
 }
